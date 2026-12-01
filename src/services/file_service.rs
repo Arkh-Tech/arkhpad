@@ -1,9 +1,15 @@
-use std::{fs, io, path::{Path, PathBuf}};
 use crate::editor::document::Document;
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 pub fn pick_open() -> Option<PathBuf> {
     rfd::FileDialog::new()
-        .add_filter("Arquivos de texto", &["txt", "log", "md", "json", "ini", "conf"])
+        .add_filter(
+            "Arquivos de texto",
+            &["txt", "log", "md", "json", "ini", "conf"],
+        )
         .pick_file()
 }
 

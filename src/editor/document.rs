@@ -9,7 +9,11 @@ pub struct Document {
 
 impl Document {
     pub fn from_file(path: PathBuf, text: String) -> Self {
-        Self { saved_text: text.clone(), text, path: Some(path) }
+        Self {
+            saved_text: text.clone(),
+            text,
+            path: Some(path),
+        }
     }
 
     pub fn mark_saved(&mut self, path: PathBuf) {
@@ -22,7 +26,9 @@ impl Document {
     }
 
     pub fn file_name(&self) -> String {
-        self.path.as_ref().and_then(|p| p.file_name())
+        self.path
+            .as_ref()
+            .and_then(|p| p.file_name())
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| "Sem título".into())
     }
