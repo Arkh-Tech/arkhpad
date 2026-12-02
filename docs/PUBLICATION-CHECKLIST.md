@@ -26,7 +26,7 @@ git diff --cached --check
 git log --all --oneline
 ```
 
-These commands assist review but are not a secret scanner. The maintainer must inspect actual history and files. Avoid blindly staging everything or force-pushing.
+See [Git publication audit](GIT-PUBLICATION-AUDIT.md) for the local heuristic collector and manual review checklist. These commands alone are not a secret scanner. The maintainer must inspect actual history and files. Avoid blindly staging everything or force-pushing.
 
 ## Private repository staging
 

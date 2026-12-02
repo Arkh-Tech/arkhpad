@@ -46,6 +46,10 @@ archive="$tmp/arkhpad-source.zip"
         '.idea/' '.idea/*' '.openidea/' '.openidea/*' \
         '.vscode/' '.vscode/*' \
         '*.zip' '*.swp' '*.tmp' '*~' \
+        'validate*.txt' '*.local.json' 'arkhpad-*.patch' \
+        '__pycache__/' '__pycache__/*' '*/__pycache__/' '*/__pycache__/*' \
+        '.venv/' '.venv/*' 'dist/' 'dist/*' 'artifacts/' 'artifacts/*' \
+        '*.log' '*.bak' '*.orig' '*.rej' '*.pyc' '*.pyo' \
         '.env' '.env.*' '*/.env' '*/.env.*' \
         '*.pem' '*.key' '*.p12' '*.pfx'
 )
