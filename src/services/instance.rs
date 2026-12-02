@@ -158,12 +158,15 @@ fn private_dir(dir: &Path) -> io::Result<()> {
         .parent()
         .ok_or_else(|| io::Error::other("IPC path inválido"))?;
     fs::create_dir_all(parent)?;
-    let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
-    {
+    let builder = {
         use std::os::unix::fs::DirBuilderExt;
+        let mut builder = fs::DirBuilder::new();
         builder.mode(0o700);
-    }
+        builder
+    };
+    #[cfg(not(unix))]
+    let builder = fs::DirBuilder::new();
     match builder.create(dir) {
         Ok(()) => {}
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
@@ -305,13 +308,10 @@ fn path_bytes(path: &Path) -> Vec<u8> {
 #[cfg(windows)]
 fn bytes_path(bytes: &[u8]) -> io::Result<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
-    if !bytes.len().is_multiple_of(2) {
+    let (pairs, []) = bytes.as_chunks::<2>() else {
         return Err(invalid());
-    }
-    let units: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-        .collect();
+    };
+    let units: Vec<u16> = pairs.iter().copied().map(u16::from_le_bytes).collect();
     if units.contains(&0) {
         return Err(invalid());
     }
@@ -352,6 +352,22 @@ mod tests {
         assert!(decode(&data[..data.len() - 1]).is_err());
         assert!(decode(b"wrong").is_err());
         assert!(decode(&encode(&[])?)?.is_empty());
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_path_codec_preserves_wide_units_and_rejects_invalid_bytes() -> io::Result<()> {
+        use std::os::windows::ffi::OsStringExt;
+
+        // Include a surrogate pair and an unpaired surrogate (valid in Windows OsString).
+        let units = [0x0041, 0xd83d, 0xde00, 0xd800];
+        let path = PathBuf::from(std::ffi::OsString::from_wide(&units));
+        let bytes = path_bytes(&path);
+        assert_eq!(bytes, [0x41, 0, 0x3d, 0xd8, 0, 0xde, 0, 0xd8]);
+        assert_eq!(bytes_path(&bytes)?, path);
+        assert!(bytes_path(&bytes[..bytes.len() - 1]).is_err());
+        assert!(bytes_path(&[0x41, 0, 0, 0]).is_err());
         Ok(())
     }
 
