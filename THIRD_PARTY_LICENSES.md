@@ -1,68 +1,106 @@
-# Third-party license review (pending)
+# Third-party license review
 
-ArkhPad uses [Apache-2.0](LICENSE). This document is an inventory starting point, not a completed third-party license notice bundle. The project [NOTICE](NOTICE) is not a substitute for required third-party notices.
+ArkhPad is licensed under [Apache-2.0](LICENSE). Third-party components retain
+their own licenses. The project [NOTICE](NOTICE) is not a replacement for
+third-party notices required when redistributing their code or binaries.
 
-| Component | Locked version | Upstream source |
+## Source publication review (2026-12-02)
+
+The [locked dependency inventory](docs/dependency-license-inventory.md) records
+424 external package/version entries, all from crates.io. The supplied local
+report covers every external record in the reviewed Cargo.lock and its SHA-256
+matches that file. All entries declare a license expression. Candidate files
+were collected for 366 entries; 58 have none. The `r-efi` entry has only an
+AUTHORS file, making 59 priority follow-ups. Candidate files are not proof of
+complete notices, and the remaining entries also need release-specific review.
+
+The declared expressions have permissive options or are permissive/data/font
+licenses; no mandatory GPL/LGPL branch was identified in this inventory. This
+is a preliminary expression-level assessment, not legal certification of
+individual packages or assets. `OR` allows a choice; `AND` requires compliance
+with both terms; `WITH` attaches an exception. Legacy slash-separated license
+strings need confirmation against upstream terms. See the [Cargo manifest
+reference](https://doc.rust-lang.org/cargo/reference/manifest.html#the-license-and-license-file-fields).
+
+| Component | Version | Declared license / proposed treatment |
 | --- | --- | --- |
-| eframe (direct) | 0.37.0 | [Package](https://docs.rs/crate/eframe/0.37.0) |
-| egui (via eframe) | 0.37.0 | [Package](https://docs.rs/crate/egui/0.37.0) |
-| rfd (direct) | 0.18.0 | [Package](https://docs.rs/crate/rfd/0.18.0) |
+| eframe (direct) | 0.37.0 | MIT OR Apache-2.0; prefer Apache-2.0, obtain upstream notices |
+| egui | 0.37.0 | MIT OR Apache-2.0; prefer Apache-2.0, obtain upstream notices |
+| rfd (direct) | 0.18.0 | MIT; exact manifest and two candidate license files collected |
+| epaint_default_fonts | 0.37.0 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0; retain font-specific terms |
+| self_cell | 1.3.0 | Apache-2.0 OR GPL-2.0-only; prefer Apache-2.0 |
+| r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later; prefer a permissive option, verify actual terms |
 
-Before public distribution:
+The font crate report contains `fonts/Hack-Regular.txt`, `fonts/OFL.txt`,
+`fonts/UFL.txt`, `fonts/egui-icons.txt` and
+`fonts/emoji-icon-font-mit-license.txt`. Review each, including the Bitstream
+Vera terms in the Hack notice, attribution and trademark notices, before
+shipping embedded fonts. Do not redistribute fonts under the project's Apache
+license alone.
 
-- Inspect exact-version package manifests and license files, including transitive and platform-specific dependencies.
-- Record SPDX expressions, copyright notices and required license text; review fonts embedded by dependencies, icon provenance and any added assets separately.
-- Review compatibility with Apache-2.0. Obtain permission or replace assets if ownership or redistribution rights are unclear.
-- Prepare required notices and source-offer obligations, if any, for each target distribution. Do not infer that all dependencies have the same license as eframe.
+The source export has no vendored crate source tree or standalone font files.
+Publishing ArkhPad's own source and dependency references is distinct from
+redistributing dependency code in an installer. Keep the repository private
+until the maintainer has reviewed rights in the files and Git history actually
+being published, including icons, screenshots and any copied code. The current
+inventory does not establish those rights. No binary distribution is approved
+by this document.
 
-To export a local dependency inventory (not a complete legal audit):
+## Follow-up results (2026-12-02)
+
+The [priority provenance review](docs/dependency-license-provenance.md) records
+all 59 priority entries, cross-checked against the original audit and the same
+Cargo.lock hash. It records 23 repository/revision pairs across 13 upstream
+repositories. Local references were found for 27 entries; 32 have no references.
+Some exact-revision root license files were located, but this is not a complete
+notice bundle. AccessKit's Chromium-derived code and the embedded fonts require
+separate attention. No new incompatibility was identified at the declared
+license-expression level.
+
+For source-only publication, the dependency inventory and follow-up record
+are sufficient as a documented preliminary dependency review, provided no
+third-party source or binaries requiring additional notices are actually
+redistributed. The actual tracked content, ownership/permission for assets and
+history must still be checked before making the repository public. Complete
+release-specific license and notice verification is deferred to the
+multiplatform packaging stage, not waived. No legal certification is implied.
+
+## Follow-up evidence collection
+
+From the project root, with Python 3.11+ and Cargo available:
 
 ```sh
-cargo metadata --locked --format-version 1 > cargo-metadata.local.json
-cargo tree --locked --target all
+python3 scripts/license-evidence-followup.py
 ```
 
-Metadata can contain local paths. Do not commit the raw metadata output. No auditing dependency or new Cargo package is added by this draft.
+The script checks the original local report against Cargo.lock, then collects
+upstream repository metadata, published crate VCS revision/path information and
+candidate licensing references in local source files for the priority entries.
+It uses `cargo metadata --locked --offline --format-version 1`. It does not
+fetch upstream repositories or change the lockfile. Results go to
+`license-evidence.local.json`, which is ignored by Git. Inspect before sharing;
+this is a local review aid, not a final notice bundle. If the report already
+exists, archive it outside the repository before re-running.
 
-## Preliminary review (2026-12-02)
+Use the recorded repository and verified source revision (where available) to
+retrieve actual upstream notices and confirm they cover the locked crate
+version. Do not assume a current repository license applies to an older release.
+Missing VCS data, unverified revisions, and any conflicting terms require manual
+review. The original collector (`python3 scripts/license-audit.py`) remains
+available to regenerate the inventory if Cargo.lock changes.
 
-The reviewed lockfile contains 424 external package/version records from crates.io
-and the ArkhPad package. This includes platform-specific and possibly inactive
-packages; it is not the dependency list of any one executable.
+## Before binary releases (Linux, Windows and macOS)
 
-| Component | Version | Declared license / review status |
-| --- | --- | --- |
-| eframe | 0.37.0 | MIT OR Apache-2.0 ([upstream package](https://docs.rs/crate/eframe/0.37.0)) |
-| egui | 0.37.0 | MIT OR Apache-2.0 ([upstream package](https://docs.rs/crate/egui/0.37.0)) |
-| rfd | 0.18.0 | MIT indicated by [upstream repository](https://github.com/PolyMeilex/rfd); exact published manifest still to be collected |
-| epaint_default_fonts | 0.37.0 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 ([upstream package](https://docs.rs/crate/epaint_default_fonts/0.37.0)); inspect individual font notices |
+- Determine the dependency set for each actual target, enabled features and
+  linkage, including system libraries or other native components bundled with
+  the distribution. `cargo tree --locked --target <target-triple>` is a starting
+  point, not proof of what is linked or distributed.
+- Verify the chosen licensing alternatives and retain complete applicable
+  license texts, copyright and NOTICE statements, font licenses, and any
+  required source availability obligations for the actual shipped components.
+- Package the required notices with every installer/archive and review the
+  final contents. Do not ship the raw JSON reports as notice bundles.
+- Repeat the audit when dependencies, assets, build options or targets change.
 
-The source export contains no vendored crate sources or standalone font files.
-The bundled icon assets and screenshots still require maintainer confirmation of
-redistribution rights. The project LICENSE was checked against the standard
-Apache-2.0 text; this does not relicense dependencies or their assets.
-
-### Collect exact local evidence
-
-From the project root, with Cargo and Python 3.11+ available:
-
-```sh
-python3 scripts/license-audit.py
-```
-
-The collector uses `cargo metadata --locked --format-version 1` without a
-platform filter. It records declared license expressions, resolved features,
-coverage against Cargo.lock, and candidate notice texts from the downloaded
-crate sources. It adds no Rust dependencies and does not update the lockfile.
-Cargo may download missing registry packages. The output
-`license-audit.local.json` is ignored by Git. It contains candidate third-party
-texts (not raw Cargo metadata or manifest paths). Inspect it before sharing.
-The collector refuses to overwrite an existing report; archive it outside the
-repository before running again.
-
-This is evidence collection, not a license compatibility checker. Missing
-metadata or notices require manual investigation. SPDX `OR` alternatives,
-`AND` obligations, exceptions, custom terms, source headers and bundled assets
-must be reviewed individually. System libraries and the actual dependency set
-of each Linux, Windows and macOS distribution must be reviewed before release.
-Do not ship the raw report as a final notice bundle.
+See [Apache-2.0, section 4](https://www.apache.org/licenses/LICENSE-2.0) for its
+redistribution conditions. No Rust dependency or version is changed by this review.

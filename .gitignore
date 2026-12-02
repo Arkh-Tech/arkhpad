@@ -25,6 +25,7 @@ Desktop.ini
 *.p12
 *.pfx
 /license-audit.local.json
+/license-evidence.local.json
 
 # Python tooling
 __pycache__/
