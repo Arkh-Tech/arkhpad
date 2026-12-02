@@ -1,4 +1,12 @@
+pub mod about;
 pub mod branding;
+pub mod document_actions;
+pub mod editing;
+pub mod file_drop;
 pub mod menu;
+pub(crate) mod row_index;
+pub(crate) mod search_paint;
+pub mod settings;
 pub mod statusbar;
+pub mod tabs;
 pub mod text_editor;

@@ -18,6 +18,12 @@ pub fn pick_save(name: &str) -> Option<PathBuf> {
 }
 
 pub fn read(path: PathBuf) -> io::Result<Document> {
+    if !fs::metadata(&path)?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "O caminho não é um arquivo regular",
+        ));
+    }
     let text = fs::read_to_string(&path)?;
     Ok(Document::from_file(path, text))
 }
